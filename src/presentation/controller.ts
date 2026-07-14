@@ -47,9 +47,11 @@ export class PresentationController {
 
     window.addEventListener('keydown', this.handleKeyDown, { capture: true })
     document.addEventListener('fullscreenchange', this.handleFullscreenChange)
+    // Note: NOT set to readonly — tldraw silently drops updateShapes while
+    // readonly, which would freeze all shape animations. Edit protection comes
+    // from the pointer-blocking overlay and the capture-phase key handler.
     editor.selectNone()
     editor.setCurrentTool('select')
-    editor.updateInstanceState({ isReadonly: true })
 
     this.wasFullscreen = false
     try {
@@ -67,7 +69,6 @@ export class PresentationController {
   }
 
   private onPresentationEnded(): void {
-    this.editor?.updateInstanceState({ isReadonly: false })
     window.removeEventListener('keydown', this.handleKeyDown, { capture: true })
     document.removeEventListener('fullscreenchange', this.handleFullscreenChange)
     const playbackStore = usePlaybackStore.getState()
@@ -118,6 +119,10 @@ export class PresentationController {
     if (!this.isPresenting) return
     if (isTypingTarget(event.target)) return
 
+    // Swallow every keystroke while presenting so tldraw's own shortcuts
+    // (delete, undo, tool switches, ...) can't modify the document mid-show.
+    event.stopPropagation()
+
     const playbackStore = usePlaybackStore.getState()
     const { screen, overviewOpen } = playbackStore
 
@@ -128,7 +133,6 @@ export class PresentationController {
       case 'ArrowRight':
       case 'ArrowDown':
         event.preventDefault()
-        event.stopPropagation()
         if (overviewOpen) return
         if (screen !== 'none') {
           playbackStore.setScreen('none')
@@ -141,13 +145,11 @@ export class PresentationController {
       case 'Backspace':
       case 'PageUp':
         event.preventDefault()
-        event.stopPropagation()
         if (overviewOpen) return
         this.previous()
         return
       case 'Escape':
         event.preventDefault()
-        event.stopPropagation()
         if (overviewOpen) {
           playbackStore.setOverviewOpen(false)
           return
@@ -156,36 +158,30 @@ export class PresentationController {
         return
       case 'Home':
         event.preventDefault()
-        event.stopPropagation()
         this.goToSlide(0)
         return
       case 'End':
         event.preventDefault()
-        event.stopPropagation()
         this.goToSlide(usePlaybackStore.getState().playback.slideCount - 1)
         return
       case 'b':
       case 'B':
         event.preventDefault()
-        event.stopPropagation()
         playbackStore.toggleScreen('black')
         return
       case 'w':
       case 'W':
         event.preventDefault()
-        event.stopPropagation()
         playbackStore.toggleScreen('white')
         return
       case 'g':
       case 'G':
         event.preventDefault()
-        event.stopPropagation()
         playbackStore.setOverviewOpen(!overviewOpen)
         return
       case 'r':
       case 'R':
         event.preventDefault()
-        event.stopPropagation()
         this.resetSlide()
         return
     }

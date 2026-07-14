@@ -150,6 +150,75 @@ test('persists the presentation across reloads', async ({ page }) => {
   await expect(page.getByTestId('title-input')).toHaveValue('My persisted deck')
 })
 
+// Regression: playback once ran with the editor set to readonly, which makes
+// tldraw silently drop updateShapes — slides advanced but no shape ever
+// animated. Assert on real shape state via the dev-only editor hook.
+test('intra-slide animations actually change shape state', async ({ page }) => {
+  await openApp(page)
+  await startPresentation(page)
+
+  type ShapeSample = { opacity: number; hidden: boolean; x: number }
+  const sampleShape = (shapeId: string) =>
+    page.evaluate((id) => {
+      const editor = (
+        window as unknown as {
+          __tldrawEditor: {
+            getShape(id: string): {
+              opacity: number
+              x: number
+              meta: { hidden?: boolean }
+            } | null
+          }
+        }
+      ).__tldrawEditor
+      const shape = editor.getShape(id)
+      if (!shape) throw new Error(`missing shape ${id}`)
+      return { opacity: shape.opacity, hidden: shape.meta.hidden === true, x: shape.x }
+    }, shapeId) as Promise<ShapeSample>
+
+  // The title (fadeIn target) must start the slide hidden.
+  expect((await sampleShape('shape:ex-title')).hidden).toBe(true)
+
+  // After the first advance it must be visible at full opacity.
+  await pressNext(page)
+  const title = await sampleShape('shape:ex-title')
+  expect(title.hidden).toBe(false)
+  expect(title.opacity).toBe(1)
+
+  // The second advance must actually move the arrow.
+  const arrowBefore = await sampleShape('shape:ex-arrow')
+  await pressNext(page)
+  const arrowAfter = await sampleShape('shape:ex-arrow')
+  expect(arrowAfter.x - arrowBefore.x).toBeCloseTo(420, 0)
+
+  // Leaving presentation mode restores the original state.
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('present-overlay')).toHaveCount(0)
+  const arrowRestored = await sampleShape('shape:ex-arrow')
+  expect(arrowRestored.x).toBeCloseTo(arrowBefore.x, 0)
+})
+
+test('loads the other example presentations', async ({ page }) => {
+  await openApp(page)
+  page.on('dialog', (dialog) => void dialog.accept())
+
+  await page.getByTestId('load-example').selectOption('showcase')
+  await expect(page.getByTestId('slide-item')).toHaveCount(4)
+  await expect(page.getByTestId('title-input')).toHaveValue('Animation Showcase')
+
+  await page.getByTestId('load-example').selectOption('launch')
+  await expect(page.getByTestId('slide-item')).toHaveCount(3)
+  await expect(page.getByTestId('title-input')).toHaveValue('Rocket Launch')
+
+  // The launch deck's countdown runs on chained timers: one click, then the
+  // remaining steps fire on their own.
+  await page.getByTestId('present-button').click()
+  await expect(page.getByTestId('present-overlay')).toBeVisible()
+  await settled(page)
+  await page.keyboard.press('Space')
+  await expect(page.getByTestId('hud-step')).toContainText('step 4 / 4', { timeout: 10_000 })
+})
+
 test('Home and End jump to first and last slides', async ({ page }) => {
   await openApp(page)
   await startPresentation(page)

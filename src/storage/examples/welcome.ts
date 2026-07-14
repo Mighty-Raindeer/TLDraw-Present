@@ -3,8 +3,9 @@ import {
   PRESENTATION_FORMAT_VERSION,
   type Presentation,
   type SlideDefinition,
-} from '../schemas/presentation'
-import { cameraForBounds } from '../utils/camera'
+} from '../../schemas/presentation'
+import { cameraForBounds } from '../../utils/camera'
+import type { ExampleDefinition } from './types'
 
 /**
  * The proof-of-concept example: three slides demonstrating fades, movement,
@@ -28,10 +29,6 @@ const REGION_1 = { x: 0, y: 0, w: 900, h: 620 }
 const REGION_2 = { x: 1200, y: 0, w: 900, h: 620 }
 const REGION_3 = { x: 2400, y: 0, w: 900, h: 620 }
 const DETAIL_BOUNDS = { x: 1780, y: 380, w: 280, h: 200 }
-
-export function hasExampleShapes(editor: Editor): boolean {
-  return editor.getShape(ids.title) !== undefined
-}
 
 function createExampleShapes(editor: Editor): void {
   editor.createShapes([
@@ -304,13 +301,13 @@ function buildExamplePresentation(editor: Editor): Presentation {
   }
 }
 
-/**
- * Replace the current page contents with the example shapes and return the
- * matching presentation definition.
- */
-export function loadExample(editor: Editor): Presentation {
-  const existing = [...editor.getCurrentPageShapeIds()]
-  if (existing.length) editor.deleteShapes(existing)
-  createExampleShapes(editor)
-  return buildExamplePresentation(editor)
+export const welcomeExample: ExampleDefinition = {
+  id: 'welcome',
+  name: 'Welcome tour',
+  description:
+    'Three slides covering fades, movement, parallel + timer steps, camera zoom, and highlights.',
+  create(editor) {
+    createExampleShapes(editor)
+    return buildExamplePresentation(editor)
+  },
 }

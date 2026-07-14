@@ -3,7 +3,7 @@ import type { Editor } from 'tldraw'
 import { presentationController } from '../presentation/controller'
 import { sortedSlides } from '../schemas/presentation'
 import { applyImportFile, downloadExportFile, parseImportFile } from '../storage/exportImport'
-import { loadExample } from '../storage/example'
+import { EXAMPLES, loadExampleById } from '../storage/examples'
 import { usePresentationStore } from '../state/presentationStore'
 
 export function TopBar({ editor }: { editor: Editor | null }) {
@@ -54,20 +54,31 @@ export function TopBar({ editor }: { editor: Editor | null }) {
           />
           Click advances
         </label>
-        <button
+        <select
           data-testid="load-example"
-          onClick={() => {
-            if (!editor) return
+          title="Replace the canvas with an example presentation"
+          value=""
+          onChange={(e) => {
+            const exampleId = e.target.value
+            if (!editor || !exampleId) return
             if (
               presentation.slides.length === 0 ||
-              confirm('Replace the current canvas and slides with the example presentation?')
+              confirm('Replace the current canvas and slides with this example presentation?')
             ) {
-              setPresentation(loadExample(editor))
+              const loaded = loadExampleById(editor, exampleId)
+              if (loaded) setPresentation(loaded)
             }
           }}
         >
-          Load example
-        </button>
+          <option value="" disabled>
+            Load example…
+          </option>
+          {EXAMPLES.map((example) => (
+            <option key={example.id} value={example.id} title={example.description}>
+              {example.name}
+            </option>
+          ))}
+        </select>
         <button
           data-testid="export-button"
           onClick={() => editor && downloadExportFile(editor, presentation)}

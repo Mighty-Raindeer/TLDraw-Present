@@ -10,7 +10,7 @@ import { presentationController } from './presentation/controller'
 import { PresentationOverlay } from './presentation/PresentationOverlay'
 import { usePlaybackStore } from './state/playbackStore'
 import { usePresentationStore } from './state/presentationStore'
-import { loadExample } from './storage/example'
+import { DEFAULT_EXAMPLE_ID, loadExampleById } from './storage/examples'
 import './styles.css'
 
 function getShapeVisibility(shape: TLShape) {
@@ -25,10 +25,16 @@ export default function App() {
     setEditor(mountedEditor)
     presentationController.attach(mountedEditor)
 
+    if (import.meta.env.DEV) {
+      // Ground-truth hook for e2e tests and debugging.
+      ;(window as unknown as Record<string, unknown>).__tldrawEditor = mountedEditor
+    }
+
     // First run: seed the example so the app demonstrates itself.
     const { presentation, setPresentation } = usePresentationStore.getState()
     if (presentation.slides.length === 0 && mountedEditor.getCurrentPageShapeIds().size === 0) {
-      setPresentation(loadExample(mountedEditor))
+      const seeded = loadExampleById(mountedEditor, DEFAULT_EXAMPLE_ID)
+      if (seeded) setPresentation(seeded)
     }
 
     return () => {

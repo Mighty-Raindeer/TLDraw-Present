@@ -37,9 +37,19 @@ npm run lint       # ESLint
 npm run format     # Prettier
 ```
 
-On first launch the app seeds a three-slide example presentation that
-demonstrates fades, movement, parallel + timed steps, camera zooms, and
+On first launch the app seeds the **Welcome tour**, a three-slide example
+demonstrating fades, movement, parallel + timed steps, camera zooms, and
 highlights — press **▶ Present** and click through it.
+
+Two more examples are available from the **Load example…** menu in the top
+bar (they replace the current canvas after confirmation):
+
+- **Animation showcase** — every primitive on its own slide: fades and
+  visibility, move/scale/rotate plus a chained sequence, waits + staggered
+  parallel groups + timers, and camera pans/zooms.
+- **Rocket launch** — a story deck driven by timer chains: an automatic
+  countdown, lift-off with parallel motion, a staggered starfield, and a
+  camera trip to the moon.
 
 ## Using the editor
 

@@ -25,14 +25,49 @@ export interface AnimatorDriver {
 
 function createDefaultDriver(): AnimatorDriver {
   const hasRaf = typeof requestAnimationFrame === 'function'
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
+
+  if (!hasRaf) {
+    return {
+      now,
+      requestFrame: (cb) => setTimeout(() => cb(now()), 16) as unknown as number,
+      cancelFrame: (handle) => clearTimeout(handle as unknown as ReturnType<typeof setTimeout>),
+      setTimeout: (cb, ms) => setTimeout(cb, ms),
+      clearTimeout: (handle) => clearTimeout(handle),
+    }
+  }
+
+  // Browsers throttle (or fully pause) requestAnimationFrame for hidden or
+  // occluded pages, which would stall animations forever — and with them the
+  // engine's isAnimating state. Race each frame against a timeout fallback so
+  // playback always makes progress.
+  let nextHandle = 1
+  const frames = new Map<number, { rafId: number; timeoutId: ReturnType<typeof setTimeout> }>()
   return {
-    now: () => (typeof performance !== 'undefined' ? performance.now() : Date.now()),
-    requestFrame: hasRaf
-      ? (cb) => requestAnimationFrame(cb)
-      : (cb) => setTimeout(() => cb(Date.now()), 16) as unknown as number,
-    cancelFrame: hasRaf
-      ? (handle) => cancelAnimationFrame(handle)
-      : (handle) => clearTimeout(handle as unknown as ReturnType<typeof setTimeout>),
+    now,
+    requestFrame: (cb) => {
+      const handle = nextHandle++
+      const fire = (nowMs: number) => {
+        const entry = frames.get(handle)
+        if (!entry) return
+        frames.delete(handle)
+        cancelAnimationFrame(entry.rafId)
+        clearTimeout(entry.timeoutId)
+        cb(nowMs)
+      }
+      frames.set(handle, {
+        rafId: requestAnimationFrame(fire),
+        timeoutId: setTimeout(() => fire(now()), 100),
+      })
+      return handle
+    },
+    cancelFrame: (handle) => {
+      const entry = frames.get(handle)
+      if (!entry) return
+      frames.delete(handle)
+      cancelAnimationFrame(entry.rafId)
+      clearTimeout(entry.timeoutId)
+    },
     setTimeout: (cb, ms) => setTimeout(cb, ms),
     clearTimeout: (handle) => clearTimeout(handle),
   }
