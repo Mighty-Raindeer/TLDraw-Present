@@ -24,6 +24,7 @@ export function PresentationOverlay() {
     <div
       className="present-overlay"
       data-testid="present-overlay"
+      data-animating={playback.isAnimating ? 'true' : 'false'}
       style={{ pointerEvents: blockPointer ? 'auto' : 'none' }}
       onPointerDown={(e) => {
         // Only advance on primary-button clicks on the overlay itself.

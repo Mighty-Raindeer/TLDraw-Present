@@ -22,28 +22,28 @@ Date: 2026-07-13. tldraw SDK version investigated: **5.2.4** (current stable on 
 
 ### 3. Animation & camera APIs (verified against installed `@tldraw/editor@5.2.4` type declarations)
 
-| API | Signature (abridged) | Notes |
-| --- | --- | --- |
-| `editor.animateShape(partial, opts?)` | `opts: TLCameraMoveOptions` → `{ animation: { duration, easing } }` | Interpolates `x`, `y`, `opacity`, `rotation`; shape props via `ShapeUtil.getInterpolatedProps` |
-| `editor.setCamera({x, y, z}, opts?)` | same options | `z` is zoom |
-| `editor.zoomToBounds(bounds, opts?)` | `{ targetZoom, inset, animation }` | used for slide navigation |
-| `editor.stopCameraAnimation()` | — | must be called before starting a new camera move |
-| `editor.run(fn, { history: 'ignore' })` | — | apply store changes without polluting undo history |
-| `editor.resizeShape(id, scale, opts)` | — | used for the scale primitive |
-| `editor.rotateShapesBy(ids, delta)` | — | rotates about selection center |
-| `getSnapshot(store)` / `loadSnapshot(store, snapshot)` | — | document (de)serialization for export/import |
-| `getShapeVisibility(shape, editor)` | Tldraw component prop → `'hidden' \| 'inherit'` | official mechanism for hiding shapes via `shape.meta` — perfect for appear/disappear |
-| `EASINGS` | 19 named easing functions | reused by our easing table |
-| `hideUi` | Tldraw component prop | hides all editor chrome in presentation mode |
-| `persistenceKey` | Tldraw component prop | automatic IndexedDB persistence of the document |
+| API                                                    | Signature (abridged)                                                | Notes                                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `editor.animateShape(partial, opts?)`                  | `opts: TLCameraMoveOptions` → `{ animation: { duration, easing } }` | Interpolates `x`, `y`, `opacity`, `rotation`; shape props via `ShapeUtil.getInterpolatedProps` |
+| `editor.setCamera({x, y, z}, opts?)`                   | same options                                                        | `z` is zoom                                                                                    |
+| `editor.zoomToBounds(bounds, opts?)`                   | `{ targetZoom, inset, animation }`                                  | used for slide navigation                                                                      |
+| `editor.stopCameraAnimation()`                         | —                                                                   | must be called before starting a new camera move                                               |
+| `editor.run(fn, { history: 'ignore' })`                | —                                                                   | apply store changes without polluting undo history                                             |
+| `editor.resizeShape(id, scale, opts)`                  | —                                                                   | used for the scale primitive                                                                   |
+| `editor.rotateShapesBy(ids, delta)`                    | —                                                                   | rotates about selection center                                                                 |
+| `getSnapshot(store)` / `loadSnapshot(store, snapshot)` | —                                                                   | document (de)serialization for export/import                                                   |
+| `getShapeVisibility(shape, editor)`                    | Tldraw component prop → `'hidden' \| 'inherit'`                     | official mechanism for hiding shapes via `shape.meta` — perfect for appear/disappear           |
+| `EASINGS`                                              | 19 named easing functions                                           | reused by our easing table                                                                     |
+| `hideUi`                                               | Tldraw component prop                                               | hides all editor chrome in presentation mode                                                   |
+| `persistenceKey`                                       | Tldraw component prop                                               | automatic IndexedDB persistence of the document                                                |
 
 ## Existing open-source projects
 
-| Project | License | Status | Verdict |
-| --- | --- | --- | --- |
-| [nimeshnayaju/tlslides](https://github.com/nimeshnayaju/tlslides) | MIT | **Explicitly unmaintained**; forks a pre-v2 tldraw monorepo (`@tlslides/tldraw`, `@tlslides/core`) | Do not fork. Its tldraw fork predates the current SDK entirely; nothing is salvageable against v5. |
-| Official `slides` / `slideshow` examples (tldraw repo, `apps/examples`) | tldraw license (examples are reference code) | Maintained with the SDK | **Use as the foundation** for slide navigation and camera patterns. |
-| Misc. GitHub issues (e.g. tldraw/tldraw#1853 "Add transitions in presentation mode") | — | Open feature request | Confirms no built-in animation-step system exists; we must build our own engine. |
+| Project                                                                              | License                                      | Status                                                                                             | Verdict                                                                                            |
+| ------------------------------------------------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [nimeshnayaju/tlslides](https://github.com/nimeshnayaju/tlslides)                    | MIT                                          | **Explicitly unmaintained**; forks a pre-v2 tldraw monorepo (`@tlslides/tldraw`, `@tlslides/core`) | Do not fork. Its tldraw fork predates the current SDK entirely; nothing is salvageable against v5. |
+| Official `slides` / `slideshow` examples (tldraw repo, `apps/examples`)              | tldraw license (examples are reference code) | Maintained with the SDK                                                                            | **Use as the foundation** for slide navigation and camera patterns.                                |
+| Misc. GitHub issues (e.g. tldraw/tldraw#1853 "Add transitions in presentation mode") | —                                            | Open feature request                                                                               | Confirms no built-in animation-step system exists; we must build our own engine.                   |
 
 **Conclusion: rebuild on the current SDK**, borrowing the official examples' camera patterns. No
 maintained open-source tldraw presentation project exists that targets tldraw v3+.

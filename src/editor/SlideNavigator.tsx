@@ -45,7 +45,11 @@ export function SlideNavigator({ editor }: { editor: Editor | null }) {
                 <button title="Move down" onClick={() => moveSlide(slide.id, 1)}>
                   ↓
                 </button>
-                <button title="Duplicate slide" data-testid="duplicate-slide" onClick={() => duplicateSlide(slide.id)}>
+                <button
+                  title="Duplicate slide"
+                  data-testid="duplicate-slide"
+                  onClick={() => duplicateSlide(slide.id)}
+                >
                   ⧉
                 </button>
                 <button

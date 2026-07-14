@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm --version)",
+      "WebFetch(domain:tldraw.dev)",
+      "Bash(npm view *)",
+      "WebFetch(domain:github.com)",
+      "Bash(git init *)",
+      "Bash(npm install *)",
+      "Bash(npm ls *)",
+      "Bash(npx tsc *)",
+      "Bash(npm run *)",
+      "Bash(git config *)",
+      "Bash(git add *)",
+      "Bash(git commit -q -m 'Phase 1: scaffold Vite+React+TS+tldraw app and document research *)",
+      "Bash(git commit -q -m 'Phases 2-4: presentation data model, animation engine, timers and groups *)",
+      "Bash(git commit -q -m 'Phase 5: editor UI and presentation mode *)",
+      "Bash(npm test *)",
+      "Bash(npx playwright *)",
+      "Bash(git commit -q -m 'Phases 6-7: persistence, example presentation, tests, and documentation *)"
+    ]
+  }
+}

@@ -185,7 +185,10 @@ export function sortedSteps(slide: SlideDefinition): AnimationStep[] {
 }
 
 /** All shape ids referenced anywhere in an action tree. */
-export function collectActionTargets(actions: AnimationAction[], into = new Set<string>()): Set<string> {
+export function collectActionTargets(
+  actions: AnimationAction[],
+  into = new Set<string>()
+): Set<string> {
   for (const action of actions) {
     if (action.type === 'parallel' || action.type === 'sequence') {
       collectActionTargets(action.actions, into)

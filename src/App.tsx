@@ -27,10 +27,7 @@ export default function App() {
 
     // First run: seed the example so the app demonstrates itself.
     const { presentation, setPresentation } = usePresentationStore.getState()
-    if (
-      presentation.slides.length === 0 &&
-      mountedEditor.getCurrentPageShapeIds().size === 0
-    ) {
+    if (presentation.slides.length === 0 && mountedEditor.getCurrentPageShapeIds().size === 0) {
       setPresentation(loadExample(mountedEditor))
     }
 

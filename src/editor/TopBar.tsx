@@ -68,7 +68,10 @@ export function TopBar({ editor }: { editor: Editor | null }) {
         >
           Load example
         </button>
-        <button data-testid="export-button" onClick={() => editor && downloadExportFile(editor, presentation)}>
+        <button
+          data-testid="export-button"
+          onClick={() => editor && downloadExportFile(editor, presentation)}
+        >
           Export
         </button>
         <button data-testid="import-button" onClick={() => fileInputRef.current?.click()}>

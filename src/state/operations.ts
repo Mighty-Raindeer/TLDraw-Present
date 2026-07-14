@@ -64,7 +64,11 @@ export function deleteSlide(presentation: Presentation, slideId: string): Presen
 }
 
 /** Move a slide up (-1) or down (+1) in play order. */
-export function moveSlide(presentation: Presentation, slideId: string, delta: number): Presentation {
+export function moveSlide(
+  presentation: Presentation,
+  slideId: string,
+  delta: number
+): Presentation {
   const slides = sortedSlides(presentation)
   const from = slides.findIndex((slide) => slide.id === slideId)
   if (from < 0) return presentation
@@ -72,7 +76,12 @@ export function moveSlide(presentation: Presentation, slideId: string, delta: nu
   if (to === from) return presentation
   const [moved] = slides.splice(from, 1)
   slides.splice(to, 0, moved!)
-  return normalizeOrders({ ...presentation, slides })
+  // Stamp orders from the new array positions before normalizing — otherwise
+  // the stale `order` fields would re-sort the slides back.
+  return normalizeOrders({
+    ...presentation,
+    slides: slides.map((slide, index) => ({ ...slide, order: index })),
+  })
 }
 
 /** Deep-copy a slide with fresh slide/step ids, inserted right after the original. */
@@ -92,7 +101,10 @@ export function duplicateSlide(
   }
   slides.splice(index + 1, 0, copy)
   return {
-    presentation: normalizeOrders({ ...presentation, slides }),
+    presentation: normalizeOrders({
+      ...presentation,
+      slides: slides.map((slide, i) => ({ ...slide, order: i })),
+    }),
     slide: copy,
   }
 }
@@ -150,7 +162,7 @@ export function moveStep(
       if (to === from) return slide
       const [moved] = steps.splice(from, 1)
       steps.splice(to, 0, moved!)
-      return { ...slide, steps }
+      return { ...slide, steps: steps.map((step, index) => ({ ...step, order: index })) }
     })
   )
 }

@@ -210,8 +210,16 @@ export function PropertiesPanel({ editor }: { editor: Editor | null }) {
 
             {action.type === 'move' && (
               <>
-                <NumberField label="Δx" value={action.dx} onChange={(v) => patchAction({ dx: v })} />
-                <NumberField label="Δy" value={action.dy} onChange={(v) => patchAction({ dy: v })} />
+                <NumberField
+                  label="Δx"
+                  value={action.dx}
+                  onChange={(v) => patchAction({ dx: v })}
+                />
+                <NumberField
+                  label="Δy"
+                  value={action.dy}
+                  onChange={(v) => patchAction({ dy: v })}
+                />
               </>
             )}
 
