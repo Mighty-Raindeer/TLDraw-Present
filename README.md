@@ -1,9 +1,13 @@
 # tldraw Present
 
-An open-source animated presentation app built on the
-[tldraw SDK](https://tldraw.dev): draw on an infinite canvas, define slides as
-saved camera views, sequence per-shape animations (PowerPoint/Keynote style),
-and play everything back with clicks, keys, or timers.
+Create animated presentations directly on an infinite tldraw canvas.
+
+Save camera views as slides, sequence animations for individual shapes, combine click-based and timed playback, and export the complete presentation as a portable, validated JSON document.
+
+Built on the [tldraw SDK](https://tldraw.dev).
+
+> **Demonstration placeholder**  
+> *Insert an animated GIF or short video here showing slide creation from the viewport, a per-shape animation step, and presentation playback. Do not commit a fabricated image.*
 
 ## Features
 
